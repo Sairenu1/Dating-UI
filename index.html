@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluttr - Find Your Vibe</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #ff6a88, #ff99ac);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 420px;
+    height: 90vh;
+    background: #fff;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .header {
+    padding: 20px;
+    text-align: center;
+    background: #ff6a88;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .card-stack {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    perspective: 1000px;
+  }
+
+  .card {
+    width: 90%;
+    max-width: 350px;
+    height: 70vh;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    overflow: hidden;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    transform-origin: center;
+    cursor: pointer;
+  }
+
+  .card img {
+    width: 100%;
+    height: 70%;
+    object-fit: cover;
+  }
+
+  .card-content {
+    padding: 15px;
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .card p {
+    font-size: 14px;
+    color: #555;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #f9f9f9;
+    border-top: 1px solid #eee;
+  }
+
+  .buttons button {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .buttons button:hover {
+    transform: scale(1.2);
+  }
+
+  .swipe-left {
+    transform: translateX(-500px) rotate(-25deg) scale(0.9);
+    opacity: 0;
+  }
+
+  .swipe-right {
+    transform: translateX(500px) rotate(25deg) scale(0.9);
+    opacity: 0;
+  }
+
+  @keyframes swipeDownBounce {
+    0%   { transform: translateY(0); opacity: 1; }
+    40%  { transform: translateY(30px); }
+    60%  { transform: translateY(15px); }
+    100% { transform: translateY(500px) scale(0.9); opacity: 0; }
+  }
+
+  .swipe-down {
+    animation: swipeDownBounce 0.6s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">Fluttr</div>
+  <div class="card-stack" id="card-stack"></div>
+  <div class="buttons">
+    <button onclick="swipe('left')">❌</button>
+    <button onclick="swipe('down')">💌</button>
+    <button onclick="swipe('right')">💖</button>
+  </div>
+</div>
+
+<script>
+// Combined names (alternating female & male)
+const profiles = [
+  {name:'Olivia', gender:'Female', age:22, bio:'Coffee lover ☕ | Dog mom 🐶 | Loves adventures 🌍', img:'https://images.unsplash.com/photo-1554151228-14d9def656e4'},
+  {name:'Jacob', gender:'Male', age:25, bio:'Musician 🎸 | Night owl 🌙 | Cat lover 🐱', img:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d'},
+  {name:'Emma', gender:'Female', age:23, bio:'Artist 🎨 | Yoga lover 🧘‍♀️ | Positive vibes ✨', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2'},
+  {name:'Michael', gender:'Male', age:26, bio:'Tech enthusiast 💻 | Gamer 🎮 | Always curious 🤓', img:'https://images.unsplash.com/photo-1517841905240-472988babdf9'},
+  {name:'Ava', gender:'Female', age:21, bio:'Photographer 📸 | Beach lover 🌊 | Dreamer ✨', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d'},
+  {name:'Joshua', gender:'Male', age:24, bio:'Traveler 🌍 | Fitness freak 🏋️ | Movie buff 🎬', img:'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde'},
+  {name:'Sophia', gender:'Female', age:24, bio:'Dancer 💃 | Vegan 🌱 | Always smiling 😊', img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1'},
+  {name:'Matthew', gender:'Male', age:27, bio:'Entrepreneur 🚀 | Bookworm 📚 | Gym rat 💪', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2'},
+  {name:'Isabella', gender:'Female', age:22, bio:'Writer ✍️ | Loves sunsets 🌅 | Coffeeholic ☕', img:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e'},
+  {name:'Ethan', gender:'Male', age:23, bio:'Adventurer 🏔️ | Biker 🏍️ | Loves challenges 🔥', img:'https://images.unsplash.com/photo-1520813792240-56fc4a3765a7'},
+  {name:'Mia', gender:'Female', age:21, bio:'Fashion lover 👗 | Cat mom 🐱 | Yoga enthusiast 🧘‍♀️', img:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8Z2lybHxlbnwwfHwwfHw%3D'},
+  {name:'Daniel', gender:'Male', age:26, bio:'Food explorer 🍔 | Fitness enthusiast 🏋️ | Gamer 🎮', img:'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde'},
+  {name:'Emily', gender:'Female', age:23, bio:'Coffeeholic ☕ | Bookworm 📚 | Loves nature 🌿', img:'https://images.unsplash.com/photo-1502685104226-ee32379fefbe'},
+  {name:'William', gender:'Male', age:27, bio:'Musician 🎸 | Traveler 🌍 | Always learning 📚', img:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d'},
+  {name:'Madison', gender:'Female', age:22, bio:'Photographer 📸 | Beach lover 🌊 | Dreamer ✨', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2'},
+  {name:'Alexander', gender:'Male', age:28, bio:'Tech geek 💻 | Gamer 🎮 | Fitness freak 🏋️', img:'https://images.unsplash.com/photo-1517841905240-472988babdf9'},
+  {name:'Hannah', gender:'Female', age:21, bio:'Yoga lover 🧘‍♀️ | Writer ✍️ | Music enthusiast 🎶', img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1'},
+  {name:'Noah', gender:'Male', age:25, bio:'Adventurer 🏔️ | Photographer 📸 | Loves challenges 🔥', img:'https://images.unsplash.com/photo-1520813792240-56fc4a3765a7'},
+  {name:'Charlotte', gender:'Female', age:23, bio:'Dancer 💃 | Fashionista 👗 | Positive vibes ✨', img:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e'},
+  {name:'James', gender:'Male', age:27, bio:'Entrepreneur 🚀 | Gym rat 💪 | Music lover 🎶', img:'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde'}
+];
+
+const stack = document.getElementById('card-stack');
+
+function renderDeck() {
+  stack.innerHTML = '';
+  profiles.slice().reverse().forEach((p, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.zIndex = profiles.length - idx;
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="card-content">
+        <h2>${p.name} ${p.gender === 'Male' ? '♂' : '♀'}, ${p.age}</h2>
+        <p>${p.bio}</p>
+      </div>
+    `;
+    card.querySelector('img').addEventListener('click', () => swipe('right'));
+    stack.appendChild(card);
+  });
+}
+
+function swipe(direction) {
+  const cards = stack.getElementsByClassName('card');
+  if (!cards.length) return;
+
+  const topCard = cards[0];
+  topCard.style.pointerEvents = 'none';
+
+  if (direction === 'left') topCard.classList.add('swipe-left');
+  else if (direction === 'right') topCard.classList.add('swipe-right');
+  else if (direction === 'down') topCard.classList.add('swipe-down');
+
+  topCard.addEventListener('animationend', () => {
+    if (topCard.parentElement) stack.removeChild(topCard);
+  }, { once: true });
+
+  topCard.addEventListener('transitionend', () => {
+    if (topCard.parentElement) stack.removeChild(topCard);
+  }, { once: true });
+}
+
+renderDeck();
+</script>
+
+</body>
+</html>
