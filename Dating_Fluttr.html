@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💞 Fluttr - Find Your Vibe</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f0d25, #1f1b3b);
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 850px;
+      height: 600px;
+      background: #181630;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(255, 105, 180, 0.3);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: 0.5s;
+    }
+
+    /* ---------------- LOGIN PAGE ---------------- */
+    .login-page {
+      position: absolute;
+      inset: 0;
+      background: #0f0d25;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      z-index: 2;
+    }
+
+    .login-page.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-page h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #ff4d8d;
+    }
+
+    .login-page input {
+      width: 60%;
+      padding: 12px 15px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      background: #1f1b3b;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .login-page button {
+      width: 60%;
+      padding: 12px;
+      background: linear-gradient(90deg, #ff4d8d, #ff80b5);
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #fff;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-page button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #ff4d8d;
+    }
+
+    /* ---------------- MAIN PAGE ---------------- */
+    .main-page {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .main-page.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #ff66b2;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .profile-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .profile-card {
+      width: 500px;
+      background: #1f1b3b;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(255, 105, 180, 0.3);
+      position: absolute;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    .profile-card img {
+      width: 100%;
+      height: 350px;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      padding: 20px;
+    }
+
+    .profile-info h2 {
+      font-size: 1.6rem;
+      margin-bottom: 5px;
+    }
+
+    .profile-info p {
+      color: #ccc;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .profile-info .bio {
+      color: #ff9cd1;
+      font-size: 1rem;
+      margin-top: 5px;
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      padding: 25px;
+    }
+
+    .btn {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2rem;
+      background: #242046;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn.like {
+      color: #ff66b2;
+    }
+
+    .btn.dislike {
+      color: #ff4d4d;
+    }
+
+    .btn:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 20px currentColor;
+    }
+
+    .card.hide-right {
+      transform: translateX(600px) rotate(15deg);
+      opacity: 0;
+    }
+
+    .card.hide-left {
+      transform: translateX(-600px) rotate(-15deg);
+      opacity: 0;
+    }
+
+    .no-more {
+      color: #ccc;
+      text-align: center;
+      font-size: 1.4rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOGIN PAGE -->
+    <div class="login-page" id="loginPage">
+      <h1>Welcome to Fluttr-Find your vibe💞</h1>
+      <input type="text" id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <button id="continueBtn">Continue</button>
+    </div>
+
+    <!-- MAIN PAGE -->
+    <div class="main-page" id="mainPage">
+      <div class="header">Discover New Connections 💫</div>
+
+      <div class="profile-container" id="profileContainer"></div>
+
+      <div class="buttons">
+        <div class="btn dislike">❌</div>
+        <div class="btn like">❤️</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const profiles = [
+      {name:'Olivia', gender:'Female', age:22, bio:'Coffee lover ☕ | Dog mom 🐶 | Loves adventures 🌍', img:'https://images.unsplash.com/photo-1554151228-14d9def656e4'},
+      {name:'Jacob', gender:'Male', age:25, bio:'Musician 🎸 | Night owl 🌙 | Cat lover 🐱', img:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d'},
+      {name:'Emma', gender:'Female', age:23, bio:'Artist 🎨 | Yoga lover 🧘‍♀️ | Positive vibes ✨', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2'},
+      {name:'Ethan', gender:'Male', age:23, bio:'Adventurer 🏔️ | Biker 🏍️ | Loves challenges 🔥', img:'https://images.unsplash.com/photo-1520813792240-56fc4a3765a7'},
+      {name:'Sophia', gender:'Female', age:24, bio:'Dancer 💃 | Vegan 🌱 | Always smiling 😊', img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1'},
+      {name:'William', gender:'Male', age:27, bio:'Musician 🎸 | Traveler 🌍 | Always learning 📚', img:'https://images.unsplash.com/photo-1519345182560-3f2917c472ef'},
+      {name:'Mia', gender:'Female', age:21, bio:'Fashion lover 👗 | Cat mom 🐱 | Yoga enthusiast 🧘‍♀️', img:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e'},
+      {name:'Noah', gender:'Male', age:25, bio:'Adventurer 🏔️ | Photographer 📸 | Loves challenges 🔥', img:'https://images.unsplash.com/photo-1511367461989-f85a21fda167'},
+      {name:'Ava', gender:'Female', age:23, bio:'Traveler 🌍 | Fitness freak 💪 | Beach lover 🏖️', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d'},
+      {name:'Liam', gender:'Male', age:26, bio:'Tech geek 💻 | Gamer 🎮 | Fitness enthusiast 🏋️', img:'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c'},
+      {name:'Isabella', gender:'Female', age:22, bio:'Dreamer 🌈 | Painter 🎨 | Always exploring 🌸', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2'},
+      {name:'Mason', gender:'Male', age:24, bio:'Entrepreneur 🚀 | Foodie 🍕 | Movie buff 🎬', img:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e'},
+      {name:'Ella', gender:'Female', age:25, bio:'Nature lover 🍃 | Dog mom 🐶 | Positive vibes ✨', img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1'},
+      {name:'Lucas', gender:'Male', age:23, bio:'Photographer 📷 | Traveler ✈️ | Adventurous soul 🌄', img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e'}
+    ];
+
+    const loginPage = document.getElementById("loginPage");
+    const mainPage = document.getElementById("mainPage");
+    const continueBtn = document.getElementById("continueBtn");
+    const profileContainer = document.getElementById("profileContainer");
+    const likeBtn = document.querySelector(".btn.like");
+    const dislikeBtn = document.querySelector(".btn.dislike");
+
+    continueBtn.addEventListener("click", () => {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (username && password) {
+        loginPage.classList.add("hidden");
+        setTimeout(() => mainPage.classList.add("active"), 400);
+        loadProfiles();
+      } else {
+        alert("Please enter username and password!");
+      }
+    });
+
+    function loadProfiles() {
+      profileContainer.innerHTML = "";
+      profiles.slice().reverse().forEach(profile => {
+        const card = document.createElement("div");
+        card.classList.add("profile-card", "card");
+        card.innerHTML = `
+          <img src="${profile.img}" alt="${profile.name}">
+          <div class="profile-info">
+            <h2>${profile.name}, ${profile.age}</h2>
+            <p>${profile.gender}</p>
+            <div class="bio">${profile.bio}</div>
+          </div>`;
+        profileContainer.appendChild(card);
+      });
+    }
+
+    function handleSwipe(direction) {
+      const cards = document.querySelectorAll(".profile-card");
+      const currentCard = cards[cards.length - 1];
+      if (!currentCard) {
+        profileContainer.innerHTML = `<div class="no-more">🎉 No more profiles! 🎉</div>`;
+        return;
+      }
+      currentCard.classList.add(direction === "right" ? "hide-right" : "hide-left");
+      setTimeout(() => currentCard.remove(), 600);
+    }
+
+    likeBtn.addEventListener("click", () => handleSwipe("right"));
+    dislikeBtn.addEventListener("click", () => handleSwipe("left"));
+  </script>
+</body>
+</html>
